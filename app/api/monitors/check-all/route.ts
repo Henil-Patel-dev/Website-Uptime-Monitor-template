@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getActiveMonitors, insertCheckResult, getActiveIncident, createIncident, resolveIncident } from "@/lib/queries";
-import { performCheck } from "@/lib/checker";
-import { sendDownAlert, sendRecoveryAlert } from "@/lib/alerts";
+import { getActiveMonitors } from "@/lib/queries";
+import { recordMonitorCheck } from "@/lib/checker";
 
 /**
  * POST /api/monitors/check-all
@@ -35,35 +34,7 @@ export async function POST() {
     await Promise.all(
       monitors.map(async (monitor) => {
         try {
-          const checkResult = await performCheck(monitor);
-
-          await insertCheckResult({
-            monitor_id: monitor.id,
-            status: checkResult.status,
-            status_code: checkResult.status_code,
-            response_time_ms: checkResult.response_time_ms,
-            ssl_valid: checkResult.ssl_valid,
-            ssl_expires_at: checkResult.ssl_expires_at,
-            ssl_days_remaining: checkResult.ssl_days_remaining,
-            error_message: checkResult.error_message,
-          });
-
-          // Handle incident management
-          const activeIncident = await getActiveIncident(monitor.id);
-
-          if (checkResult.status === "down") {
-            if (!activeIncident) {
-              const incident = await createIncident({
-                monitor_id: monitor.id,
-                cause: checkResult.error_message,
-              });
-              sendDownAlert(monitor, incident, checkResult).catch(console.error);
-            }
-          } else if (checkResult.status === "up" && activeIncident) {
-            await resolveIncident(activeIncident.id);
-            sendRecoveryAlert(monitor, activeIncident).catch(console.error);
-          }
-
+          const { checkResult } = await recordMonitorCheck(monitor);
           results.push({
             monitor_id: monitor.id,
             name: monitor.name,
@@ -74,7 +45,7 @@ export async function POST() {
           console.error(`Error checking monitor ${monitor.id}:`, error);
           // Continue with other monitors even if one fails
         }
-      }),
+      })
     );
 
     return NextResponse.json({

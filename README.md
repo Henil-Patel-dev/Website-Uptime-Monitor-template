@@ -1,5 +1,16 @@
 # Uptime Monitor
 
+> ### Fork Extensions, Security Hardening & Verification (`Henil-Patel-dev`)
+> Forked from [`bseymour/Website-Uptime-Monitor-template`](https://github.com/bseymour/Website-Uptime-Monitor-template) (MIT). Surgical Delta commits added on top of upstream:
+> 1. **Defense-in-Depth SSRF Protection (`lib/validation.ts`, `lib/checker.ts`)**: Replaced prefix-only URL checks with `net.isIP`-based IPv4/IPv6 CIDR blocking (`169.254.0.0/16`, `127.0.0.0/8`, `100.64.0.0/10`, `0.0.0.0/8`, `::1`, `fe80::/10`, `fc00::/7`, `::ffff:*`), async DNS resolution validation (`assertSafeTargetUrl`), and hop-by-hop `redirect: "manual"` re-validation up to 5 hops.
+> 2. **Incident Recovery & Cron Reliability (`lib/checker.ts`, `app/api/cron/check/route.ts`)**: Consolidated duplicated check + incident persistence across all 3 API routes into `recordMonitorCheck()`, fixed stale `activeIncident` reads so `sendRecoveryAlert` receives populated `resolved_at` timestamps, fixed `clearTimeout` leaks in `finally`, and switched cron execution to bounded concurrency (`5` workers) with batch latest-check lookup.
+> 3. **Automated Test Suite (`tests/checker.test.ts`, `vitest.config.mts`)**: Added Vitest suite verifying SSRF metadata/DNS-rebind/302-redirect blocking, SSL degradation thresholds, and incident recovery alert payloads.
+>
+> **Observed Verification:**
+> - `pnpm test` (`vitest run`): **6/6 passed** (`tests/checker.test.ts`)
+> - `pnpm typecheck` (`tsc --noEmit`): **0 errors**
+> - `next build`: **Compiled & prerendered 14/14 routes cleanly**
+
 A self-hosted uptime monitoring tool built with Next.js, Neon PostgreSQL, and Vercel. Monitor your websites and APIs, track response times and SSL certificates, receive email alerts when endpoints go down, and view everything in a clean dashboard.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/bseymour/Website-Uptime-Monitor-template&env=DATABASE_URL,NEXT_PUBLIC_VERCEL_APP_CLIENT_ID,VERCEL_APP_CLIENT_SECRET,ALLOWED_EMAILS,CRON_SECRET&envDescription=Configuration%20for%20Uptime%20Monitor&envLink=https://github.com/bseymour/Website-Uptime-Monitor-template%23complete-setup-guide)
