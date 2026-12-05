@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { requireAdminSession } from "@/lib/auth";
 import { getActiveMonitors } from "@/lib/queries";
 import { recordMonitorCheck } from "@/lib/checker";
 
@@ -8,13 +8,13 @@ import { recordMonitorCheck } from "@/lib/checker";
  *
  * Manually triggers a health check for every active monitor.
  * Unlike the cron endpoint, this skips the interval check and
- * runs all monitors immediately. Requires session auth.
+ * runs all monitors immediately. Requires admin session auth.
  */
 export async function POST() {
   try {
-    const session = await getSession();
+    const session = await requireAdminSession();
     if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Admin authentication required" }, { status: 403 });
     }
 
     const monitors = await getActiveMonitors();

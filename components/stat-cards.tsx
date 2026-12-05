@@ -55,15 +55,15 @@ export function StatCards({ stats }: StatCardsProps) {
         <Card key={card.label} className="bg-card">
           <CardContent className="flex items-center gap-3 p-4">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${card.iconClass}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border/60 ${card.iconClass}`}
             >
-              <card.icon className="h-5 w-5" />
+              <card.icon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs text-muted-foreground">
                 {card.label}
               </p>
-              <p className="text-lg font-semibold text-card-foreground">
+              <p className="font-mono text-lg font-semibold tabular-nums tracking-tight text-card-foreground">
                 {card.value}
               </p>
             </div>

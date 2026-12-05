@@ -22,24 +22,18 @@ function getOptionalEnv(key: string, defaultValue: string = ""): string {
  * Call this early in the application lifecycle (e.g., in a proxy or startup check).
  */
 export function validateEnv(): void {
-  // Only validate in production or when not bypassing auth
-  if (process.env.BYPASS_AUTH !== "true") {
+  const hasOffVercelAuth =
+    process.env.BYPASS_AUTH === "true" ||
+    process.env.PUBLIC_DEMO === "true" ||
+    Boolean(process.env.ADMIN_SECRET);
+
+  if (!hasOffVercelAuth) {
     getRequiredEnv("NEXT_PUBLIC_VERCEL_APP_CLIENT_ID");
     getRequiredEnv("VERCEL_APP_CLIENT_SECRET");
   }
 
   // Database is always required
   getRequiredEnv("DATABASE_URL");
-
-  // ALLOWED_EMAILS is required unless bypassing auth
-  if (process.env.BYPASS_AUTH !== "true") {
-    const allowedEmails = getOptionalEnv("ALLOWED_EMAILS");
-    if (!allowedEmails) {
-      console.warn(
-        "WARNING: ALLOWED_EMAILS is not set. All authenticated users will be allowed access."
-      );
-    }
-  }
 }
 
 /**

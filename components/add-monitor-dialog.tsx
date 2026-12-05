@@ -118,7 +118,7 @@ export function AddMonitorDialog({ onAdd }: AddMonitorDialogProps) {
             <Label htmlFor="name">Name</Label>
             <Input
               id="name"
-              placeholder="My Website"
+              placeholder="My Service API"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -130,7 +130,7 @@ export function AddMonitorDialog({ onAdd }: AddMonitorDialogProps) {
             <Label htmlFor="url">URL</Label>
             <Input
               id="url"
-              placeholder="https://example.com"
+              placeholder="https://api.yourservice.dev/health"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               required

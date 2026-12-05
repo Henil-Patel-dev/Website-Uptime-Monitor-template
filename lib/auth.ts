@@ -1,20 +1,65 @@
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { UserSession } from "./types";
 
 /**
- * Authentication helpers for Sign In with Vercel.
- *
- * Uses a simple session cookie containing the user's email, name, and avatar.
- * The ALLOWED_EMAILS environment variable controls which accounts can access the app.
- *
- * Setup:
- * 1. Create an App in Vercel Dashboard > Settings > OAuth Apps
- * 2. Set NEXT_PUBLIC_VERCEL_APP_CLIENT_ID and VERCEL_APP_CLIENT_SECRET env vars
- * 3. Set ALLOWED_EMAILS as a comma-separated list (e.g. "alice@example.com,bob@example.com")
+ * Authentication helpers supporting:
+ * 1. Sign In with Vercel (OAuth PKCE)
+ * 2. Off-Vercel Admin passphrase login (ADMIN_SECRET) + optional PUBLIC_DEMO read-only mode
+ * 3. BYPASS_AUTH=true for local development
  */
 
 const SESSION_COOKIE = "uptime_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+function getSigningSecret(): string | null {
+  return process.env.ADMIN_SECRET || process.env.CRON_SECRET || process.env.VERCEL_APP_CLIENT_SECRET || null;
+}
+
+function signPayload(payloadB64: string, secret: string): string {
+  return crypto.createHmac("sha256", secret).update(payloadB64).digest("hex");
+}
+
+function encodeCookie(user: UserSession): string {
+  const payloadB64 = Buffer.from(JSON.stringify(user)).toString("base64url");
+  const secret = getSigningSecret();
+  if (!secret) return payloadB64;
+  return `${payloadB64}.${signPayload(payloadB64, secret)}`;
+}
+
+function decodeCookie(raw: string): UserSession | null {
+  const secret = getSigningSecret();
+  const dotIdx = raw.indexOf(".");
+  if (secret) {
+    if (dotIdx === -1) return null;
+    const payloadB64 = raw.slice(0, dotIdx);
+    const sigHex = raw.slice(dotIdx + 1);
+    const expected = signPayload(payloadB64, secret);
+    const a = Buffer.from(sigHex, "utf8");
+    const b = Buffer.from(expected, "utf8");
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    try {
+      return JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf-8")) as UserSession;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const b64 = dotIdx === -1 ? raw : raw.slice(0, dotIdx);
+    return JSON.parse(Buffer.from(b64, "base64url").toString("utf-8")) as UserSession;
+  } catch {
+    return null;
+  }
+}
+
+export function verifyAdminSecret(candidate: string): boolean {
+  const configured = process.env.ADMIN_SECRET;
+  if (!configured || !candidate) return false;
+  const a = Buffer.from(candidate, "utf8");
+  const b = Buffer.from(configured, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 function getAllowedEmails(): string[] {
   const raw = process.env.ALLOWED_EMAILS ?? "";
@@ -26,17 +71,13 @@ function getAllowedEmails(): string[] {
 
 export function isEmailAllowed(email: string): boolean {
   const allowed = getAllowedEmails();
-  if (allowed.length === 0) return true; // If no whitelist, allow all
+  if (allowed.length === 0) return true;
   return allowed.includes(email.toLowerCase());
 }
 
-/**
- * Encode session data and set it as an HTTP-only cookie.
- */
 export async function setSession(user: UserSession): Promise<void> {
   const cookieStore = await cookies();
-  const value = Buffer.from(JSON.stringify(user)).toString("base64");
-  cookieStore.set(SESSION_COOKIE, value, {
+  cookieStore.set(SESSION_COOKIE, encodeCookie({ ...user, isAdmin: user.isAdmin ?? true }), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -45,45 +86,48 @@ export async function setSession(user: UserSession): Promise<void> {
   });
 }
 
-/**
- * Read the current user session from cookies.
- * Returns null if not authenticated.
- *
- * In development (or when BYPASS_AUTH=true), returns a mock session
- * so you can preview the dashboard without a working OAuth flow.
- */
 export async function getSession(): Promise<UserSession | null> {
   if (process.env.BYPASS_AUTH === "true") {
     return {
       email: process.env.ALLOWED_EMAILS?.split(",")[0]?.trim() ?? "dev@localhost",
       name: "Dev User",
       avatar_url: null,
+      isAdmin: true,
     };
   }
 
   const cookieStore = await cookies();
   const cookie = cookieStore.get(SESSION_COOKIE);
-  if (!cookie?.value) return null;
-
-  try {
-    const decoded = Buffer.from(cookie.value, "base64").toString("utf-8");
-    return JSON.parse(decoded) as UserSession;
-  } catch {
-    return null;
+  if (cookie?.value) {
+    const parsed = decodeCookie(cookie.value);
+    if (parsed) return { ...parsed, isAdmin: parsed.isAdmin ?? true };
   }
+
+  if (process.env.PUBLIC_DEMO === "true") {
+    return {
+      email: "viewer@demo.local",
+      name: "Public Demo",
+      avatar_url: null,
+      isAdmin: false,
+    };
+  }
+
+  return null;
 }
 
-/**
- * Clear the session cookie (sign out).
- */
+export async function requireAdminSession(): Promise<UserSession | null> {
+  const session = await getSession();
+  if (!session || session.isAdmin === false) {
+    return null;
+  }
+  return session;
+}
+
 export async function clearSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
 }
 
-/**
- * Require authentication. Returns the session or throws a redirect.
- */
 export async function requireAuth(): Promise<UserSession> {
   const session = await getSession();
   if (!session) {

@@ -1,13 +1,13 @@
 {
-  "name": "uptime-monitor",
+  "name": "website-uptime-ssl-monitor",
   "version": "1.0.0",
-  "description": "A self-hosted uptime monitoring tool built with Next.js, Neon PostgreSQL, and Vercel",
+  "description": "Self-hosted HTTP/HTTPS uptime, SSL expiry, and incident monitoring platform built with Next.js, PostgreSQL, and SSRF-hardened probes",
   "private": false,
-  "author": "Ben Seymour",
+  "author": "Henil Patel <patel.henil.ac.in@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bseymour/Website-Uptime-Monitor-template"
+    "url": "https://github.com/Henil-Patel-dev/Website-Uptime-Monitor-template"
   },
   "packageManager": "pnpm@9.0.0",
   "scripts": {
@@ -33,6 +33,7 @@
     "lucide-react": "^0.544.0",
     "next": "16.1.6",
     "next-themes": "^0.4.6",
+    "postgres": "^3.4.5",
     "react": "^19",
     "react-dom": "^19",
     "recharts": "2.15.0",

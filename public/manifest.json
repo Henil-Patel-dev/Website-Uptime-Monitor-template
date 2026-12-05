@@ -1,7 +1,7 @@
 {
-  "name": "Uptime Monitor",
-  "short_name": "Uptime",
-  "description": "Monitor your websites and APIs. Get alerted when they go down.",
+  "name": "Website Uptime & SSL Monitor",
+  "short_name": "Uptime Monitor",
+  "description": "Self-hosted HTTP/HTTPS uptime, SSL expiry, and incident monitoring platform.",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#0a0f1a",

@@ -12,9 +12,9 @@ const _jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Uptime Monitor",
+  title: "Website Uptime & SSL Monitor",
   description:
-    "Monitor your websites and APIs. Get alerted when they go down.",
+    "Self-hosted HTTP/HTTPS uptime, SSL expiry, and incident monitoring platform.",
   manifest: "/manifest.json",
   // Favicon is automatically handled by Next.js App Router via app/icon.svg and app/apple-icon.svg
 };

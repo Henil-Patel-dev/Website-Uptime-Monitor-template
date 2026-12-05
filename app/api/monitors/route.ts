@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, requireAdminSession } from "@/lib/auth";
 import { getMonitors, createMonitor } from "@/lib/queries";
 import {
   validateMonitorName,
@@ -35,9 +35,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getSession();
+    const session = await requireAdminSession();
     if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Admin authentication required" }, { status: 403 });
     }
 
     let body;

@@ -1,0 +1,54 @@
+name: uptime-ssl-monitor
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: uptime
+      POSTGRES_USER: uptime
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uptime}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/setup-database.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uptime"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://uptime:${POSTGRES_PASSWORD:-uptime}@postgres:5432/uptime
+      PUBLIC_DEMO: ${PUBLIC_DEMO:-true}
+      ADMIN_SECRET: ${ADMIN_SECRET:?Set ADMIN_SECRET}
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_EMAILS: ${ALERT_EMAILS:-}
+      ALERT_FROM_EMAIL: ${ALERT_FROM_EMAIL:-Uptime Monitor <onboarding@resend.dev>}
+    ports:
+      - "3000:3000"
+
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache curl >/dev/null && \
+        while true; do
+          curl -fsS -H "Authorization: Bearer $$CRON_SECRET" http://web:3000/api/cron/check || true;
+          sleep 600;
+        done
+
+volumes:
+  pgdata:

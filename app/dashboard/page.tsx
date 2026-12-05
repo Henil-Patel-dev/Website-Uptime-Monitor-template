@@ -13,7 +13,7 @@ export default async function DashboardPage() {
     <div className="min-h-svh bg-background">
       <DashboardHeader user={session} />
       <main className="mx-auto max-w-7xl px-4 py-6 lg:px-6">
-        <DashboardView />
+        <DashboardView isAdmin={session.isAdmin !== false} />
       </main>
     </div>
   );

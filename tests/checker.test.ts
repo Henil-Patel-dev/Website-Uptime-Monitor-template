@@ -6,7 +6,7 @@ import type { CheckResult, Incident, Monitor } from "@/lib/types";
 const BASE_MONITOR: Monitor = {
   id: "mon_1",
   name: "API Health",
-  url: "https://example.com/health",
+  url: "https://api.status-target.dev/health",
   method: "GET",
   check_interval_seconds: 300,
   timeout_seconds: 10,

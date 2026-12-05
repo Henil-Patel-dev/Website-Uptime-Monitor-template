@@ -83,4 +83,5 @@ export interface UserSession {
   email: string;
   name: string;
   avatar_url: string | null;
+  isAdmin?: boolean;
 }

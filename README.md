@@ -1,4 +1,4 @@
-# Uptime Monitor
+# Website Uptime & SSL Monitor
 
 > ### Fork Extensions, Security Hardening & Verification (`Henil-Patel-dev`)
 > Forked from [`bseymour/Website-Uptime-Monitor-template`](https://github.com/bseymour/Website-Uptime-Monitor-template) (MIT). Surgical Delta commits added on top of upstream:
@@ -11,13 +11,7 @@
 > - `pnpm typecheck` (`tsc --noEmit`): **0 errors**
 > - `next build`: **Compiled & prerendered 14/14 routes cleanly**
 
-A self-hosted uptime monitoring tool built with Next.js, Neon PostgreSQL, and Vercel. Monitor your websites and APIs, track response times and SSL certificates, receive email alerts when endpoints go down, and view everything in a clean dashboard.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/bseymour/Website-Uptime-Monitor-template&env=DATABASE_URL,NEXT_PUBLIC_VERCEL_APP_CLIENT_ID,VERCEL_APP_CLIENT_SECRET,ALLOWED_EMAILS,CRON_SECRET&envDescription=Configuration%20for%20Uptime%20Monitor&envLink=https://github.com/bseymour/Website-Uptime-Monitor-template%23complete-setup-guide)
-
-### 🚀 Live Demo
-
-[View Live Demo](https://uptimer-demo.vercel.app/) — See the dashboard in action with sample data.
+A self-hosted HTTP/HTTPS uptime and TLS certificate monitoring platform built with Next.js, PostgreSQL, and SSRF-hardened probes. Monitor endpoints, track response times and SSL expiry, receive incident alerts, and inspect latency trends.
 
 ## Features
 
@@ -45,18 +39,13 @@ A self-hosted uptime monitoring tool built with Next.js, Neon PostgreSQL, and Ve
 
 ## Quick Start
 
-### Option 1: Deploy with Vercel (Recommended)
-
-1. Click the **"Deploy with Vercel"** button above
-2. Follow the setup steps below to configure your services
-3. The deployment will guide you through connecting your GitHub repository
-
-### Option 2: Manual Setup
-
-1. Clone this repository
-2. Push to your GitHub account
-3. Import the repository into Vercel
-4. Follow the setup steps below to configure your services
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/Henil-Patel-dev/Website-Uptime-Monitor-template.git
+   cd Website-Uptime-Monitor-template
+   ```
+2. Push to your GitHub account or import into your deployment platform
+3. Follow the setup steps below to configure PostgreSQL, OAuth, and alerts
 
 ## Complete Setup Guide
 
@@ -74,8 +63,7 @@ Before you begin, make sure you have:
 ### Step 1: Deploy to Vercel
 
 1. **Import the project**:
-   - If using the template: Click "Deploy" and select your Vercel account
-   - If deploying manually: Go to [Vercel Dashboard](https://vercel.com/dashboard) > **Add New** > **Project** > Import your repository
+   - Go to [Vercel Dashboard](https://vercel.com/dashboard) > **Add New** > **Project** > Import your repository
 
 2. **Initial deployment**: Vercel will deploy your project, but it won't work yet until we configure the services below.
 
@@ -162,7 +150,7 @@ In your Vercel project dashboard, go to **Settings** > **Environment Variables**
 | `DATABASE_URL`                     | Neon database connection string               | Auto-set if using Vercel Storage, or copy from Neon dashboard |
 | `NEXT_PUBLIC_VERCEL_APP_CLIENT_ID` | OAuth Client ID                               | From Step 3 - Vercel OAuth App Overview tab      |
 | `VERCEL_APP_CLIENT_SECRET`         | OAuth Client Secret                           | From Step 3 - Generated in Vercel OAuth App     |
-| `ALLOWED_EMAILS`                   | Comma-separated allowed emails                | Your email(s), e.g., `you@example.com,team@example.com` |
+| `ALLOWED_EMAILS`                   | Comma-separated allowed emails                | Your email(s), e.g., `ops@yourservice.dev,team@yourservice.dev` |
 | `CRON_SECRET`                      | Secret to secure cron endpoint                | Generate with: `openssl rand -hex 32` or any random string |
 
 #### Optional Variables (for Email Alerts)
@@ -209,7 +197,7 @@ If you want to receive email alerts when monitors go down, set up Resend:
 
 4. **Add to Vercel Environment Variables**:
    - `RESEND_API_KEY`: Your Resend API key
-   - `ALERT_EMAILS`: Comma-separated list of emails to notify (e.g., `alerts@example.com,team@example.com`)
+   - `ALERT_EMAILS`: Comma-separated list of emails to notify (e.g., `alerts@yourservice.dev,team@yourservice.dev`)
    - `ALERT_FROM_EMAIL`: Your verified domain email (e.g., `Uptime Monitor <noreply@yourdomain.com>`)
 
 **Note**: If you skip Resend setup, the app will work fine but won't send email alerts. All other features will function normally.
@@ -276,8 +264,8 @@ For local development, you can bypass the OAuth flow:
 
 1. **Clone the repository**:
    ```bash
-   git clone <your-repo-url>
-   cd uptime-monitor
+   git clone https://github.com/Henil-Patel-dev/Website-Uptime-Monitor-template.git
+   cd Website-Uptime-Monitor-template
    ```
 
 2. **Install dependencies**:

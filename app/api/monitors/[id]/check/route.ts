@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { requireAdminSession } from "@/lib/auth";
 import { getMonitorById } from "@/lib/queries";
 import { recordMonitorCheck } from "@/lib/checker";
 
@@ -10,9 +10,9 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSession();
+  const session = await requireAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Admin authentication required" }, { status: 403 });
   }
 
   const { id } = await params;

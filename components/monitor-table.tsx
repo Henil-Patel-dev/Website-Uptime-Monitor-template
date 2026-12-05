@@ -16,6 +16,10 @@ import type { MonitorWithStatus } from "@/lib/types";
 
 interface MonitorTableProps {
   monitors: MonitorWithStatus[];
+  isAdmin?: boolean;
+  isLoading?: boolean;
+  isFiltered?: boolean;
+  onResetFilter?: () => void;
   onDelete: (id: string) => void;
 }
 
@@ -31,18 +35,56 @@ function formatInterval(seconds: number): string {
   return `${Math.round(seconds / 3600)}h`;
 }
 
-export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
+export function MonitorTable({
+  monitors,
+  isAdmin = true,
+  isLoading = false,
+  isFiltered = false,
+  onResetFilter,
+  onDelete,
+}: MonitorTableProps) {
+  if (isLoading) {
+    return (
+      <Card className="bg-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-medium text-card-foreground">
+            Monitors
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y divide-border p-0">
+          {[1, 2, 3].map((row) => (
+            <div key={row} className="flex items-center justify-between gap-6 px-6 py-4">
+              <div className="space-y-2 flex-1">
+                <div className="h-4 w-44 animate-pulse rounded bg-muted" />
+                <div className="h-3 w-64 animate-pulse rounded bg-muted/70" />
+              </div>
+              <div className="h-6 w-36 animate-pulse rounded bg-muted hidden lg:block" />
+              <div className="h-8 w-28 animate-pulse rounded bg-muted" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (monitors.length === 0) {
     return (
       <Card className="bg-card">
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <Globe className="mb-4 h-12 w-12 text-muted-foreground/50" />
-          <p className="text-lg font-medium text-card-foreground">
-            No monitors yet
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Globe className="mb-4 h-10 w-10 text-muted-foreground/50" />
+          <p className="text-base font-medium text-card-foreground">
+            {isFiltered ? "No monitors match this status" : "No monitors configured"}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add your first endpoint to start monitoring.
+            {isFiltered
+              ? "Try clearing the active filter to inspect all endpoints."
+              : "Add an HTTP or HTTPS endpoint to start tracking uptime and SSL expiry."}
           </p>
+          {isFiltered && onResetFilter && (
+            <Button variant="outline" size="sm" className="mt-4" onClick={onResetFilter}>
+              Reset filters
+            </Button>
+          )}
         </CardContent>
       </Card>
     );
@@ -60,7 +102,7 @@ export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
           {monitors.map((monitor) => (
             <div
               key={monitor.id}
-              className="flex flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:gap-6"
+              className="flex flex-col gap-3 px-4 py-4 transition-colors duration-150 hover:bg-foreground/[0.02] sm:px-6 lg:flex-row lg:items-center lg:gap-6"
             >
               {/* Name + URL */}
               <div className="min-w-0 flex-1">
@@ -99,7 +141,7 @@ export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
                   <span className="text-xs text-muted-foreground">
                     Response
                   </span>
-                  <span className="font-mono text-card-foreground">
+                  <span className="font-mono tabular-nums text-card-foreground">
                     {formatResponseTime(
                       monitor.latest_check?.response_time_ms ?? null
                     )}
@@ -110,7 +152,7 @@ export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
                 {monitor.url.startsWith("https://") && (
                   <div className="flex flex-col items-start lg:items-end">
                     <span className="text-xs text-muted-foreground">SSL</span>
-                    <span className="flex items-center gap-1 font-mono text-card-foreground">
+                    <span className="flex items-center gap-1 font-mono tabular-nums text-card-foreground">
                       <Shield
                         className={`h-3 w-3 ${monitor.latest_check?.ssl_valid
                             ? "text-success"
@@ -131,7 +173,7 @@ export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
                   <span className="text-xs text-muted-foreground">
                     Uptime 24h
                   </span>
-                  <span className="font-mono text-card-foreground">
+                  <span className="font-mono tabular-nums text-card-foreground">
                     {monitor.uptime_24h !== null
                       ? `${monitor.uptime_24h.toFixed(1)}%`
                       : "--"}
@@ -169,12 +211,14 @@ export function MonitorTable({ monitors, onDelete }: MonitorTableProps) {
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="text-destructive"
-                      onClick={() => onDelete(monitor.id)}
-                    >
-                      Delete
-                    </DropdownMenuItem>
+                    {isAdmin && (
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => onDelete(monitor.id)}
+                      >
+                        Delete
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
