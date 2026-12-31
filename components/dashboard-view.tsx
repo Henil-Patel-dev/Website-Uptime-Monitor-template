@@ -57,7 +57,6 @@ export function DashboardView({ isAdmin = true }: { isAdmin?: boolean }) {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Are you sure you want to delete this monitor?")) return;
     setActionError(null);
     const res = await fetch(`/api/monitors/${id}`, { method: "DELETE" });
     if (!res.ok) {

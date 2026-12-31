@@ -28,22 +28,22 @@ export function ResponseTimeChart({ monitorId }: ResponseTimeChartProps) {
 
   const chartData = checks
     ? [...checks]
-      .reverse()
-      .map((check) => ({
-        time: new Date(check.checked_at).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        responseTime: check.response_time_ms ?? 0,
-        status: check.status,
-      }))
+        .reverse()
+        .map((check) => ({
+          time: new Date(check.checked_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          responseTime: check.response_time_ms ?? 0,
+          status: check.status,
+        }))
     : [];
 
   return (
     <Card className="bg-card">
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-medium text-card-foreground">
-          Response Time
+          Response time
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -52,47 +52,47 @@ export function ResponseTimeChart({ monitorId }: ResponseTimeChartProps) {
             No check data yet. Data will appear after the first check.
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={240}>
+          <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="responseGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="hsl(220, 14%, 18%)"
+                stroke="hsl(var(--border))"
                 vertical={false}
               />
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 11, fill: "hsl(220, 10%, 55%)" }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: "hsl(220, 10%, 55%)" }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v: number) => `${v}ms`}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "hsl(224, 18%, 10%)",
-                  border: "1px solid hsl(220, 14%, 18%)",
-                  borderRadius: "8px",
-                  color: "hsl(210, 20%, 95%)",
+                  backgroundColor: "hsl(var(--card))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: "6px",
+                  color: "hsl(var(--card-foreground))",
                   fontSize: "12px",
                 }}
-                formatter={(value: number) => [`${value}ms`, "Response Time"]}
+                formatter={(value: number) => [`${value}ms`, "Response time"]}
               />
               <Area
                 type="monotone"
                 dataKey="responseTime"
-                stroke="hsl(160, 84%, 39%)"
+                stroke="hsl(var(--primary))"
+                strokeWidth={1.75}
                 fill="url(#responseGrad)"
-                strokeWidth={2}
               />
             </AreaChart>
           </ResponsiveContainer>

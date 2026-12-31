@@ -6,9 +6,6 @@ import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import {
   ArrowLeft,
-  Globe,
-  Clock,
-  Shield,
   ExternalLink,
   Trash2,
   Play,
@@ -36,6 +33,7 @@ interface MonitorDetailProps {
 export function MonitorDetail({ monitor: initialMonitor }: MonitorDetailProps) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [checking, setChecking] = useState(false);
 
   const { data: monitor } = useSWR<Monitor>(
@@ -70,7 +68,6 @@ export function MonitorDetail({ monitor: initialMonitor }: MonitorDetailProps) {
   }
 
   async function handleDelete() {
-    if (!confirm("Are you sure you want to delete this monitor?")) return;
     setDeleting(true);
     await fetch(`/api/monitors/${currentMonitor.id}`, { method: "DELETE" });
     router.push("/dashboard");
@@ -110,79 +107,80 @@ export function MonitorDetail({ monitor: initialMonitor }: MonitorDetailProps) {
               monitor={currentMonitor}
               onSave={() => router.refresh()}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete
-            </Button>
+            {confirmingDelete ? (
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  {deleting ? "Deleting..." : "Confirm delete"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setConfirmingDelete(false)}
+                  disabled={deleting}
+                >
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent"
+                onClick={() => setConfirmingDelete(true)}
+                disabled={deleting}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete
+              </Button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Monitor info cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="bg-card">
-          <CardContent className="flex items-center gap-3 p-4">
-            <Globe className="h-5 w-5 text-muted-foreground" />
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">URL</p>
-              <a
-                href={currentMonitor.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 truncate text-sm font-mono text-card-foreground hover:text-primary"
-              >
-                {currentMonitor.url}
-                <ExternalLink className="h-3 w-3 shrink-0" />
-              </a>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Monitor spec ledger */}
+      <div className="grid grid-cols-1 divide-y divide-border rounded-lg border border-border bg-card sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="min-w-0 px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">Endpoint</p>
+          <a
+            href={currentMonitor.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 flex items-center gap-1 truncate font-mono text-sm text-card-foreground hover:text-primary"
+          >
+            {currentMonitor.url}
+            <ExternalLink className="h-3 w-3 shrink-0" />
+          </a>
+        </div>
 
-        <Card className="bg-card">
-          <CardContent className="flex items-center gap-3 p-4">
-            <Clock className="h-5 w-5 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Check Interval</p>
-              <p className="text-sm font-medium text-card-foreground">
-                {formatInterval(currentMonitor.check_interval_seconds)}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">Check interval</p>
+          <p className="mt-1 font-mono text-sm font-medium tabular-nums text-card-foreground">
+            {formatInterval(currentMonitor.check_interval_seconds)}
+          </p>
+        </div>
 
-        <Card className="bg-card">
-          <CardContent className="flex items-center gap-3 p-4">
-            <Shield className="h-5 w-5 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">SSL Certificate</p>
-              <p className="text-sm font-medium text-card-foreground">
-                {latestCheck?.ssl_days_remaining != null
-                  ? `${latestCheck.ssl_days_remaining} days remaining`
-                  : "N/A"}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">SSL certificate</p>
+          <p className="mt-1 font-mono text-sm font-medium tabular-nums text-card-foreground">
+            {latestCheck?.ssl_days_remaining != null
+              ? `${latestCheck.ssl_days_remaining}d remaining`
+              : "—"}
+          </p>
+        </div>
 
-        <Card className="bg-card">
-          <CardContent className="flex items-center gap-3 p-4">
-            <Clock className="h-5 w-5 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Response Time</p>
-              <p className="text-sm font-mono font-medium text-card-foreground">
-                {latestCheck?.response_time_ms != null
-                  ? `${latestCheck.response_time_ms}ms`
-                  : "--"}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">Latest latency</p>
+          <p className="mt-1 font-mono text-sm font-medium tabular-nums text-card-foreground">
+            {latestCheck?.response_time_ms != null
+              ? `${latestCheck.response_time_ms}ms`
+              : "—"}
+          </p>
+        </div>
       </div>
 
       {/* Uptime bar */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import useSWR from "swr";
 import type { CheckResult } from "@/lib/types";
 
@@ -10,10 +11,10 @@ interface UptimeBarProps {
 }
 
 /**
- * A visual bar showing the last 30 check results as colored segments.
- * Green = up, Red = down, Yellow = degraded, Gray = no data.
+ * Interactive 30-tick probe strip with inline hover readout.
  */
 export function UptimeBar({ monitorId }: UptimeBarProps) {
+  const [hovered, setHovered] = useState<CheckResult | null>(null);
   const { data: checks } = useSWR<CheckResult[]>(
     `/api/monitors/${monitorId}/checks?limit=30`,
     fetcher,
@@ -24,27 +25,45 @@ export function UptimeBar({ monitorId }: UptimeBarProps) {
   const results = checks ? [...checks].reverse() : [];
 
   return (
-    <div className="flex items-center gap-0.5" aria-label="Uptime history">
-      {Array.from({ length: segments }).map((_, i) => {
-        const check = results[i];
-        let colorClass = "bg-muted";
-        if (check) {
-          if (check.status === "up") colorClass = "bg-success";
-          else if (check.status === "down") colorClass = "bg-destructive";
-          else if (check.status === "degraded") colorClass = "bg-warning";
-        }
-        return (
-          <div
-            key={`${monitorId}-${i}`}
-            className={`h-6 flex-1 rounded-sm ${colorClass}`}
-            title={
-              check
-                ? `${check.status} - ${new Date(check.checked_at).toLocaleString()}`
-                : "No data"
-            }
-          />
-        );
-      })}
+    <div className="space-y-1">
+      <div
+        className="flex items-center gap-0.5"
+        aria-label="Uptime history"
+        onMouseLeave={() => setHovered(null)}
+      >
+        {Array.from({ length: segments }).map((_, i) => {
+          const check = results[i];
+          let colorClass = "bg-muted";
+          if (check) {
+            if (check.status === "up") colorClass = "bg-success";
+            else if (check.status === "down") colorClass = "bg-destructive";
+            else if (check.status === "degraded") colorClass = "bg-warning";
+          }
+          return (
+            <button
+              key={`${monitorId}-${i}`}
+              type="button"
+              onMouseEnter={() => setHovered(check ?? null)}
+              onFocus={() => setHovered(check ?? null)}
+              className={`h-6 flex-1 rounded-[2px] transition-opacity duration-150 hover:opacity-80 ${colorClass}`}
+              aria-label={
+                check
+                  ? `${check.status} ${check.response_time_ms ?? "--"}ms at ${new Date(check.checked_at).toLocaleTimeString()}`
+                  : "No probe data"
+              }
+            />
+          );
+        })}
+      </div>
+      {hovered && (
+        <p className="font-mono text-[10px] tabular-nums text-muted-foreground">
+          {hovered.status.toUpperCase()} · {hovered.response_time_ms ?? "--"}ms ·{" "}
+          {new Date(hovered.checked_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+      )}
     </div>
   );
 }

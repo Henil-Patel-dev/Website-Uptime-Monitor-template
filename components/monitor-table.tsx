@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Globe, Clock, Shield, MoreHorizontal, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ export function MonitorTable({
   onResetFilter,
   onDelete,
 }: MonitorTableProps) {
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   if (isLoading) {
     return (
       <Card className="bg-card">
@@ -212,12 +214,39 @@ export function MonitorTable({
                       </a>
                     </DropdownMenuItem>
                     {isAdmin && (
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => onDelete(monitor.id)}
-                      >
-                        Delete
-                      </DropdownMenuItem>
+                      confirmDeleteId === monitor.id ? (
+                        <div className="flex items-center gap-1 px-2 py-1">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              onDelete(monitor.id);
+                            }}
+                          >
+                            Confirm
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : (
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setConfirmDeleteId(monitor.id);
+                          }}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      )
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
