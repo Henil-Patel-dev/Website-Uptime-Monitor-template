@@ -48,11 +48,12 @@ export default function RootLayout({
       className={`${newsreader.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased">
+      <body className="min-h-[100dvh] font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
+          storageKey="uptime-theme-v2"
           disableTransitionOnChange
         >
           {children}
