@@ -55,15 +55,16 @@ export function UptimeBar({ monitorId }: UptimeBarProps) {
           );
         })}
       </div>
-      {hovered && (
-        <p className="font-mono text-[10px] tabular-nums text-muted-foreground">
-          {hovered.status.toUpperCase()} · {hovered.response_time_ms ?? "--"}ms ·{" "}
-          {new Date(hovered.checked_at).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </p>
-      )}
+      <p className="min-h-[16px] font-mono text-[10px] tabular-nums text-muted-foreground">
+        {hovered
+          ? `${hovered.status.toUpperCase()} · ${hovered.response_time_ms ?? "--"}ms · ${new Date(
+              hovered.checked_at
+            ).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}`
+          : "Hover tick for probe latency"}
+      </p>
     </div>
   );
 }

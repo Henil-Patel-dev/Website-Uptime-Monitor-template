@@ -59,7 +59,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
                       className="h-6 w-6 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-medium text-muted-foreground">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                   )}

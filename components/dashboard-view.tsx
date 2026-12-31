@@ -67,6 +67,11 @@ export function DashboardView({ isAdmin = true }: { isAdmin?: boolean }) {
   }
 
   const allMonitors = data?.monitors ?? [];
+  const latestProbeIso = allMonitors
+    .map((m) => m.latest_check?.checked_at)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
   const filteredMonitors =
     statusFilter === "all"
       ? allMonitors
@@ -82,6 +87,15 @@ export function DashboardView({ isAdmin = true }: { isAdmin?: boolean }) {
           </h1>
           <p className="text-sm text-muted-foreground">
             Track HTTP availability, latency trends, and TLS certificate expiry.
+            {latestProbeIso && (
+              <span className="ml-2 font-mono text-xs tabular-nums">
+                · Last probed{" "}
+                {new Date(latestProbeIso).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
